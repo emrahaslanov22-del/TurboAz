@@ -9,5 +9,6 @@ namespace TurboAzApp.Repository.Abstract
 {
     internal interface IUserRepository:IRepository<User>
     {
+     
     }
 }

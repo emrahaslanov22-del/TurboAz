@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using TurboAzApp.DataAcsess;
 using TurboAzApp.Entities.Konkret;
@@ -10,94 +11,6 @@ namespace TurboAzApp.Helpers
 {
     static internal class ConsoleHelper
     {
-        public static void Seed(TurboDbContext context)
-        {
-
-            if (!context.BanTypes.Any())
-            {
-                context.BanTypes.AddRange
-                    (
-                    new BanType { Id = Guid.NewGuid(), Name = "Sedan" },
-                    new BanType { Id = Guid.NewGuid(), Name = "SUV" },
-                    new BanType { Id = Guid.NewGuid(), Name = "Hatchback" }
-                    );
-                context.SaveChanges();
-            }
-            if (!context.Brands.Any())
-            {
-                context.Brands.AddRange(
-                    new Brand { Id = Guid.NewGuid(), Name = "BMW", CountryOfIssue = "Germany" },
-                    new Brand { Id = Guid.NewGuid(), Name = "Toyota", CountryOfIssue = "Japan" },
-                    new Brand { Id = Guid.NewGuid(), Name = "Mercedes", CountryOfIssue = "Germany" },
-                    new Brand { Id = Guid.NewGuid(), Name = "BYD", CountryOfIssue = "China" },
-                    new Brand { Id = Guid.NewGuid(), Name = "Cadillac", CountryOfIssue = "USA" },
-                    new Brand { Id = Guid.NewGuid(), Name = "Togg", CountryOfIssue = "Turkey" }
-                );
-                context.SaveChanges();
-            }
-
-            if (!context.Models.Any())
-            {
-
-                var brands = context.Brands.ToDictionary(b => b.Name, b => b.Id);
-
-                context.Models.AddRange(
-                    new Model { Id = Guid.NewGuid(), Name = "F10", BrandId = brands["BMW"] },
-                    new Model { Id = Guid.NewGuid(), Name = "X5", BrandId = brands["BMW"] },
-
-                    new Model { Id = Guid.NewGuid(), Name = "Corolla", BrandId = brands["Toyota"] },
-                    new Model { Id = Guid.NewGuid(), Name = "RAV4", BrandId = brands["Toyota"] },
-
-                    new Model { Id = Guid.NewGuid(), Name = "C180", BrandId = brands["Mercedes"] },
-                    new Model { Id = Guid.NewGuid(), Name = "E200", BrandId = brands["Mercedes"] },
-
-                    new Model { Id = Guid.NewGuid(), Name = "Tang", BrandId = brands["BYD"] },
-                    new Model { Id = Guid.NewGuid(), Name = "Han", BrandId = brands["BYD"] },
-
-                    new Model { Id = Guid.NewGuid(), Name = "CT5", BrandId = brands["Cadillac"] },
-                    new Model { Id = Guid.NewGuid(), Name = "Escalade", BrandId = brands["Cadillac"] },
-
-                    new Model { Id = Guid.NewGuid(), Name = "T10", BrandId = brands["Togg"] },
-                    new Model { Id = Guid.NewGuid(), Name = "T20", BrandId = brands["Togg"] }
-                );
-
-                context.SaveChanges();
-            }
-
-            if (!context.Cities.Any())
-            {
-                context.Cities.AddRange
-                    (
-                    new City { Id = Guid.NewGuid(), Name = "Baku" },
-                    new City { Id = Guid.NewGuid(), Name = "Agdam" },
-                    new City { Id = Guid.NewGuid(), Name = "Ganja" }
-                    );
-                context.SaveChanges();
-            }
-
-
-            if (!context.FuelTypes.Any())
-            {
-                context.FuelTypes.AddRange(
-                    new FuelType { Id = Guid.NewGuid(), Name = "Petrol" },
-                    new FuelType { Id = Guid.NewGuid(), Name = "Diesel" },
-                    new FuelType { Id = Guid.NewGuid(), Name = "Electiric" },
-                    new FuelType { Id = Guid.NewGuid(), Name = "PHEV" }
-                );
-                context.SaveChanges();
-            }
-
-
-            if (!context.Transmissions.Any())
-            {
-                context.Transmissions.AddRange(
-                    new Transmission { Id = Guid.NewGuid(), Name = "Manual" },
-                    new Transmission { Id = Guid.NewGuid(), Name = "Automatic" }
-                );
-                context.SaveChanges();
-            }
-
-        }
         public static void WriteSuccess(string message)
         {
 
@@ -116,6 +29,24 @@ namespace TurboAzApp.Helpers
         {
             Thread.Sleep(ms);
             Console.Clear();
+        }
+
+        public static void BackMenu()
+        {
+            ConsoleKey key = ConsoleKey.NoName;
+
+            Console.WriteLine("\n0 -> Esas menyuya qayit");
+            Console.Write("Secim edin: ");
+            while (key != ConsoleKey.D0)
+            {
+                key = Console.ReadKey(true).Key;
+
+                if (key != ConsoleKey.D0)
+                {
+                    ClearAndPause();
+                    WriteError("0 duymesine basin");
+                }
+            }
         }
 
         public static int ReadNumber(string mes)
@@ -141,9 +72,42 @@ namespace TurboAzApp.Helpers
                 string? input = Console.ReadLine();
                 if (int.TryParse(input, out value) && value >= min && value <= max)
                     return value;
-                WriteError($"Secim sefdir");
+                WriteError("Secim sefdir");
             }
         }
+
+        public static string ReadEmail(string message)
+        {
+            while (true)
+            {
+                Console.WriteLine($"{message}");
+                Console.Write("Daxil edin: ");
+                string? input = Console.ReadLine()?.Trim();
+
+                if (!string.IsNullOrWhiteSpace(input) && EmailAndPhone.IsValidEmail(input))
+                    return input;
+
+                WriteError("Email duzgun daxil edilmeyib");
+                ClearAndPause();
+            }
+        }
+
+        public static string ReadPhone(string message)
+        {
+            while (true)
+            {
+                Console.WriteLine($"{message}");
+                Console.Write("Daxil edin: ");
+                string? input = Console.ReadLine()?.Trim();
+
+                if (!string.IsNullOrWhiteSpace(input) && EmailAndPhone.IsValidAzerbaijanPhone(input))
+                    return input;
+
+                WriteError("Nomre duzgun daxil edilmeyib numune:(0551110022)");
+                ClearAndPause();
+            }
+        }
+
         public static decimal ReadDecimal(string mes)
         {
             decimal value;
@@ -177,27 +141,51 @@ namespace TurboAzApp.Helpers
             while (true)
             {
                 Console.WriteLine($"{mes}");
-                Console.Write("Secim edin: ");
+                Console.Write("daxil edin: ");
                 string? input = Console.ReadLine();
-                if (!string.IsNullOrWhiteSpace(input))
-                    return input.Trim();
-                WriteError("Tab bosluqundan istfade etmeyin");
+                input = input?.Trim();
+
+                if (string.IsNullOrWhiteSpace(input))
+                {
+                    ClearAndPause();
+                    WriteError("Bu sahe bos qalmamalidir");
+                    continue;
+                }
+
+                if (!input.All(c => char.IsLetter(c)))
+                {
+                    ClearAndPause();
+                    WriteError("Bu saheye reqem daxil edilmemelidir");
+                    continue;
+                }
+                return input;
             }
         }
 
-        public static T SelectFromList<T>(List<T> list, Func<T, string> selector, string message)
+        public static string ReadStringNumber(string mes)
         {
-            Console.WriteLine(message);
-
-            int index = 1;
-            foreach (var item in list)
+            while (true)
             {
-                Console.WriteLine($"{index} -> {selector(item)}");
-                index++;
-            }
+                Console.WriteLine($"{mes}");
+                Console.Write("daxil edin: ");
+                string? input = Console.ReadLine();
+                input = input?.Trim();
 
-            int choice = ReadNumberInRange(1, list.Count);
-            return list[choice - 1];
+                if (string.IsNullOrWhiteSpace(input))
+                {
+                    ClearAndPause();
+                    WriteError("Bu sahe bos qalmamalidir");
+                    continue;
+                }
+
+                if (!input.All(c => char.IsLetterOrDigit(c) || char.IsWhiteSpace(c)))
+                {
+                    ClearAndPause();
+                    WriteError("Bu saheye reqem ve herifler daxil edilmelidir");
+                    continue;
+                }
+                return input;
+            }
         }
     }
 }

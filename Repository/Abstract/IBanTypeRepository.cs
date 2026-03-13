@@ -9,5 +9,8 @@ namespace TurboAzApp.Repository.Abstract
 {
     internal interface IBanTypeRepository:IRepository<BanType>
     {
+        public void Add();
+
+        public ICollection<BanType> GetBanTypes();
     }
 }

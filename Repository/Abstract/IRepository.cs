@@ -8,10 +8,6 @@ namespace TurboAzApp.Repository.Abstract
 {
     internal interface IRepository<T>
     {
-        void Add(T data);
-
-        IEnumerable<T> GetAll();
-
-
+       
     }
 }

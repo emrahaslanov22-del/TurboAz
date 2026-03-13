@@ -9,5 +9,7 @@ namespace TurboAzApp.Repository.Abstract
 {
     internal interface IFuelTypeRepository:IRepository<FuelType>
     {
+        public void Add();
+        ICollection<FuelType> GetFuelTypes();
     }
 }

@@ -9,6 +9,10 @@ namespace TurboAzApp.Repository.Abstract
 {
     internal interface IBrandRepository:IRepository<Brand>
     {
+        public void AddBrand();
+        public ICollection<Brand> GetBrands();
 
+        public ICollection<Brand> GetByBrand();
+    
     }
 }

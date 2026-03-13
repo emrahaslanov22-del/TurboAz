@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TurboAzApp.DataAcsess;
 using TurboAzApp.Entities.Konkret;
+using TurboAzApp.Helpers;
 using TurboAzApp.Repository.Abstract;
 
 namespace TurboAzApp.Repository.Konkret
@@ -17,14 +18,21 @@ namespace TurboAzApp.Repository.Konkret
         {
             _context = context;
         }
-        public void Add(Transmission data)
+        public void AddTransmission()
         {
-            _context.Transmissions.Add(data);
+            ConsoleInputAndShow trmInput = new ConsoleInputAndShow(_context);
+            Transmission transmission = trmInput.CreateTransmissionFromConsole();
+            _context.Transmissions.Add(transmission);
+            _context.SaveChanges();
         }
 
-        public IEnumerable<Transmission> GetAll()
+        public ICollection<Transmission> GetTransmissions()
         {
-            return _context.Transmissions.ToList();
+            var tms = _context.Transmissions.ToList();
+
+            var helper = new ConsoleInputAndShow(_context);
+            helper.ShowTransmission(tms);
+            return tms;
         }
     }
 }

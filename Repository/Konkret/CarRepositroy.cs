@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,105 +15,99 @@ namespace TurboAzApp.Repository.Konkret
     internal class CarRepositroy : ICarRepository
     {
         private readonly TurboDbContext _context;
-        private readonly User _admin;
 
-        private readonly IBrandRepository _brandRepo;
-        private readonly IModelRepository _modelRepo;
-        private readonly ICityRepository _cityRepo;
-        private readonly IBanTypeRepository _banTypeRepo;
-        private readonly IFuelTypeRepository _fuelTypeRepo;
-        private readonly ITransmissionRepository _transRepo;
-
-        public CarRepositroy
-            (
-             TurboDbContext context,
-             User admin,
-             IBrandRepository brandRepo,
-             IModelRepository modelRepo,
-             ICityRepository cityRepo,
-             IBanTypeRepository banTypeRepo,
-             IFuelTypeRepository fuelTypeRepo,
-             ITransmissionRepository transRepo
-            )
+        public CarRepositroy(TurboDbContext context)
         {
             _context = context;
-            _admin = admin;
-            _brandRepo = brandRepo;
-            _modelRepo = modelRepo;
-            _cityRepo = cityRepo;
-            _banTypeRepo = banTypeRepo;
-            _fuelTypeRepo = fuelTypeRepo;
-            _transRepo = transRepo;
         }
-
-
-        public void Add(Car entity)
+        public void AddCar()
         {
-            ConsoleHelper.ClearAndPause();
-
-            var brands = _brandRepo.GetAll().ToList();
-            var selectedBrand = ConsoleHelper.SelectFromList(brands, x => x.Name, "Marka secin ");
-
-            var models = _modelRepo.GetAll()
-                .Where(m => m.BrandId == selectedBrand.Id)
-                .ToList();
-            var selectedModel = ConsoleHelper.SelectFromList(models, x => x.Name, "Model secin ");
-
-            var cities = _cityRepo.GetAll().ToList();
-            var selectedCity = ConsoleHelper.SelectFromList(cities, x => x.Name, "Seher secin ");
-
-            var banTypes = _banTypeRepo.GetAll().ToList();
-            var selectedBan = ConsoleHelper.SelectFromList(banTypes, x => x.Name, "Ban novunu secin ");
-
-            var fuels = _fuelTypeRepo.GetAll().ToList();
-            var selectedFuel = ConsoleHelper.SelectFromList(fuels, x => x.Name, "Yanacaq novunu secin ");
-
-            var trans = _transRepo.GetAll().ToList();
-            var selectedTrans = ConsoleHelper.SelectFromList(trans, x => x.Name, "Suretler qutu novun secin ");
-
-            int year = ConsoleHelper.ReadNumber("Buraxilis ili daxil edin ");
-            decimal price = ConsoleHelper.ReadDecimal("Qiymeti daxil edin ");
-            double engine = ConsoleHelper.ReadDouble("Motor hecmini daxil edin ");
-            int hp = ConsoleHelper.ReadNumber("At gucunu daxil edin ");
-            int mileage = ConsoleHelper.ReadNumber("Yurus daxil edin ");
-            string color = ConsoleHelper.ReadString("Reng daxil edin ");
-
-
-            var car = new Car
-            {
-                BrandId = selectedBrand.Id,
-                ModelId = selectedModel.Id,
-                CityId = selectedCity.Id,
-                BanTypeId = selectedBan.Id,
-                FuelTypeId = selectedFuel.Id,
-                TransmissionId = selectedTrans.Id,
-                UserId = _admin.Id,
-                User = _admin,
-                Year = year,
-                Price = price,
-                EngineVolume = engine,
-                HorsePower = hp,
-                Mileage = mileage,
-                Color = color
-            };
-
+            CarHelper carInput = new CarHelper(_context);
+            Car car = carInput.CreateCarFromConsole();
             _context.Cars.Add(car);
             _context.SaveChanges();
-            ConsoleHelper.WriteSuccess("Yeni elan elave edildi");
-
         }
 
-        public IEnumerable<Car> GetAll()
+        public ICollection<Car> GetByCar()
         {
-            return _context.Cars
-         .Include(c => c.Brand)
-         .Include(c => c.Model)
-         .Include(c => c.City)
-         .Include(c => c.BanType)
-         .Include(c => c.FuelType)
-         .Include(c => c.Transmission)
-         .Include(c => c.User)
-         .ToList();
+            string color = ConsoleHelper.ReadString("Rengi daxil edin");
+
+            if (string.IsNullOrWhiteSpace(color))
+            {
+                Console.WriteLine("Reng adi bos ola bilmez");
+                return new List<Car>();
+            }
+
+            var cars = _context.Cars
+                .Where(c => c.Color.ToLower()
+                .Contains(color.ToLower()))
+                .Select(c => new Car
+                {
+                    Id = c.Id,
+                    Year = c.Year,
+                    Price = c.Price,
+                    EngineVolume = c.EngineVolume,
+                    HorsePower = c.HorsePower,
+                    Color = c.Color,
+                    Mileage = c.Mileage,
+
+                    Brand = new Brand
+                    {
+                        Id = c.Brand.Id,
+                        Name = c.Brand.Name
+                    },
+
+                    Model = new Model
+                    {
+                        Id = c.Model.Id,
+                        Name = c.Model.Name
+                    },
+
+                    City = new City
+                    {
+                        Id = c.City.Id,
+                        Name = c.City.Name
+                    },
+
+                    BanType = new BanType
+                    {
+                        Id = c.BanType.Id,
+                        Name = c.BanType.Name
+                    },
+
+                    FuelType = new FuelType
+                    {
+                        Id = c.FuelType.Id,
+                        Name = c.FuelType.Name
+                    },
+
+                    User = new User
+                    {
+                        Id = c.User.Id,
+                        Username = c.User.Username,
+                        Phone = c.User.Phone
+                    }
+                })
+                .ToList();
+
+            var helper = new SearchShow();
+            helper.SearchCarsByColor(cars);
+
+            return cars;
+        }
+        public ICollection<Car> GetCars()
+        {
+            var cars = _context.Cars
+                .Include(c => c.Brand)
+                .Include(c => c.Model)
+                .Include(c => c.City)
+                .Include(c => c.User)
+                .ToList();
+
+            var helper = new CarHelper(_context);
+            helper.ShowCars(cars);
+
+            return cars;
         }
     }
 }

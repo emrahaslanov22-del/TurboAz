@@ -9,6 +9,8 @@ namespace TurboAzApp.Repository.Abstract
 {
     internal interface ICarRepository:IRepository<Car>
     {
-
+        public void AddCar();
+        public ICollection<Car> GetCars();
+        public ICollection<Car> GetByCar();
     }
 }

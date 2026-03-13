@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TurboAzApp.DataAcsess;
 using TurboAzApp.Entities.Konkret;
+using TurboAzApp.Helpers;
 using TurboAzApp.Repository.Abstract;
 
 namespace TurboAzApp.Repository.Konkret
@@ -17,15 +18,20 @@ namespace TurboAzApp.Repository.Konkret
         {
             _context = context;
         }
-        public void Add(BanType data)
+        public void Add()
         {
-            _context.BanTypes.Add(data);
+            ConsoleInputAndShow banInput = new ConsoleInputAndShow(_context);
+            BanType banType = banInput.CreateBanTyFromConsole();
+            _context.BanTypes.Add(banType);
             _context.SaveChanges();
         }
 
-        public IEnumerable<BanType> GetAll()
+        public ICollection<BanType> GetBanTypes()
         {
-            return _context.BanTypes.ToList();
+            var banType = _context.BanTypes.ToList();
+            var helper = new ConsoleInputAndShow(_context);
+            helper.ShowbanType(banType);
+            return banType;
         }
     }
 }

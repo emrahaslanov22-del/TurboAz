@@ -129,3 +129,4 @@ C:\Users\ThinkPad\Desktop\EF_Core_AND_DAPPER\c#\TurboAzApp\TurboAzApp\obj\Debug\
 C:\Users\ThinkPad\Desktop\EF_Core_AND_DAPPER\c#\TurboAzApp\TurboAzApp\obj\Debug\net8.0\TurboAzApp.pdb
 C:\Users\ThinkPad\Desktop\EF_Core_AND_DAPPER\c#\TurboAzApp\TurboAzApp\obj\Debug\net8.0\TurboAzApp.genruntimeconfig.cache
 C:\Users\ThinkPad\Desktop\EF_Core_AND_DAPPER\c#\TurboAzApp\TurboAzApp\obj\Debug\net8.0\ref\TurboAzApp.dll
+C:\Users\ThinkPad\Desktop\EF_Core_AND_DAPPER\c#\TurboAzApp\TurboAzApp\obj\Debug\net8.0\TurboAzApp.sourcelink.json

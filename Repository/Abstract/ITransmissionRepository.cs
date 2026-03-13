@@ -7,8 +7,10 @@ using TurboAzApp.Entities.Konkret;
 
 namespace TurboAzApp.Repository.Abstract
 {
-    internal interface ITransmissionRepository:IRepository<Transmission>
+    internal interface ITransmissionRepository : IRepository<Transmission>
     {
+        public void AddTransmission();
+        public ICollection<Transmission> GetTransmissions();
 
     }
 }

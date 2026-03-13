@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TurboAzApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c0fb2eae2836c230eb9cf37bf8bf7e70818bd599")]
 [assembly: System.Reflection.AssemblyProductAttribute("TurboAzApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TurboAzApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

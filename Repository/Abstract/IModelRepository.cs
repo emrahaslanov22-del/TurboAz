@@ -7,8 +7,10 @@ using TurboAzApp.Entities.Konkret;
 
 namespace TurboAzApp.Repository.Abstract
 {
-    internal interface IModelRepository:IRepository<Model>
+    internal interface IModelRepository : IRepository<Model>
     {
+        public void AddModel();
+        public ICollection<Model> GetModels();
 
     }
 }

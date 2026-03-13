@@ -7,8 +7,11 @@ using TurboAzApp.Entities.Konkret;
 
 namespace TurboAzApp.Repository.Abstract
 {
-    internal interface ICityRepository:IRepository<City>
+    internal interface ICityRepository : IRepository<City>
     {
-        IEnumerable<Car> GetCarsByCity(Guid cityId);
+        public void AddCity();
+        public ICollection<City> GetCities();
+        public ICollection<City> GetByCity();
+
     }
 }

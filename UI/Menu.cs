@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TurboAzApp.DataAcsess;
 using TurboAzApp.Entities.Konkret;
 using TurboAzApp.Helpers;
 using TurboAzApp.Repository.Konkret;
@@ -11,39 +12,16 @@ namespace TurboAzApp.UI
 {
     internal class Menu
     {
-        private readonly CarRepositroy _carRepo;
-        private readonly Searchbox _searchBox;
-
-        public Menu(CarRepositroy carRepo)
+        private readonly TurboDbContext _context;
+        public Menu(TurboDbContext context)
         {
-            _carRepo = carRepo;
-            _searchBox = new Searchbox();
+            _context = context;
         }
-        private void ShowCars()
-        {
-            var cars = _carRepo.GetAll();
 
-            ConsoleHelper.ClearAndPause();
-            Console.WriteLine("\t\t\t Yeni Elanlar");
-
-            foreach (var car in cars)
-            {
-                Console.WriteLine($@"
-Marka/Model: {car.Brand.Name} {car.Model.Name}
-Seher: {car.City.Name}
-Il: {car.Year}
-Qiymet: {car.Price} AZN
-Yanacaq: {car.FuelType.Name}
-Suret qutusu: {car.Transmission.Name}
-BanType: {car.BanType.Name}
-");
-            }
-
-            Console.WriteLine("0 -> Esas menyuya qayit");
-            Console.ReadLine();
-        }
         public void AppStarter()
         {
+            CarRepositroy c = new CarRepositroy(_context);
+            SearchMenu sb = new SearchMenu(_context);
 
             Console.BackgroundColor = ConsoleColor.Red;
             Console.ForegroundColor = ConsoleColor.White;
@@ -69,15 +47,17 @@ WWW.TURBO.AZ");
                 switch (choic)
                 {
                     case "1":
-                        ShowCars();
+                        ConsoleHelper.ClearAndPause();
+                        c.GetCars();
+                        ConsoleHelper.BackMenu();
                         break;
                     case "2":
                         ConsoleHelper.ClearAndPause();
-                        _searchBox.DetailedSearch();
+                        sb.DetailedSearch();
                         break;
                     case "3":
                         ConsoleHelper.ClearAndPause();
-                        _carRepo.Add(new Car());
+                        c.AddCar();
                         break;
                     case "0":
                         ConsoleHelper.ClearAndPause();
@@ -88,7 +68,6 @@ WWW.TURBO.AZ");
                         ConsoleHelper.ClearAndPause();
                         ConsoleHelper.WriteError("Secim duzgun deyil");
                         break;
-
                 }
             }
         }
